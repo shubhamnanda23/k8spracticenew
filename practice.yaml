@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: practice-ns
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-deploy
+  namespace: practice-ns
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx-container
+        image: nginx:stable-alpine
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: simple-rs
+  namespace: practice-ns
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      tier: frontend
+  template:
+    metadata:
+      labels:
+        tier: frontend
+    spec:
+      containers:
+      - name: busybox
+        image: busybox
+        command: ['sh', '-c', 'echo Hello Kubernetes! && sleep 3600']
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: monitor-ds
+  namespace: practice-ns
+spec:
+  selector:
+    matchLabels:
+      name: monitor
+  template:
+    metadata:
+      labels:
+        name: monitor
+    spec:
+      containers:
+      - name: fluentd
+        image: fluentd:v1.14
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db-sts
+  namespace: practice-ns
+spec:
+  serviceName: "mysql"
+  replicas: 5
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:5.7
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: password
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: standalone-pod
+  namespace: practice-ns
+spec:
+  containers:
+  - name: alpine
+    image: alpine
+    command: ["sleep", "3600"]
